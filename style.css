@@ -1,0 +1,180 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { display: grid; place-items: center; }
+
+/* 16:9 stage, letterboxed. --s = one source pixel (1920-wide map) in screen units. */
+#stage {
+  position: relative;
+  width: min(100vw, 100vh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  container-type: size;
+  --s: calc(100cqw / 1920);
+  --label-font: "lumios-typewriter-new", monospace;
+}
+
+.layer, .fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+[hidden] { display: none !important; }
+video.fill, img.fill { object-fit: cover; display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* ---------- welcome + story buttons (identical) ---------- */
+.pill {
+  position: absolute;
+  right: calc(96 * var(--s));
+  bottom: calc(96 * var(--s));
+  font-family: var(--label-font);
+  font-size: calc(52 * var(--s)); /* same as the map labels */
+  line-height: 1;
+  color: #fff;
+  padding: calc(20 * var(--s)) calc(36 * var(--s));
+  border: calc(5 * var(--s)) solid #fff;
+  border-radius: calc(42 * var(--s));
+  white-space: nowrap;
+  transition: background-color .2s;
+}
+.pill:hover, .pill:focus-visible { background-color: rgba(255, 255, 255, .12); outline: none; }
+
+/* Green map: low enough to clear the white road. */
+#stage[data-mode="green"] #story-btn {
+  bottom: calc(28 * var(--s));
+}
+#story-btn.following { z-index: 6; } /* over the mute button too */
+#stage[data-mode="burned"] #story-btn {
+  background-color: #606060; /* the filled pip's grey */
+}
+#stage[data-mode="burned"] #story-btn:is(:hover, :focus-visible) { background-color: #737373; }
+
+/* ---------- minimap ---------- */
+.title { pointer-events: none; overflow: visible; }
+.title text {
+  font-family: "west-end-decorate-shadow", serif;
+  font-size: 206px; /* viewBox units = source px */
+  fill: #fff;
+  stroke: #434343;
+  stroke-width: 3px;
+}
+
+/* One button per location. Its box is the pip; the label hangs below it.
+   The button is shifted so the pip's tip lands on (left, top).
+   --pip-w/h/tip come from PIP_SIZES in config.js (big or small, per location). */
+.loc {
+  position: absolute;
+  width: calc(var(--pip-w) * var(--s));
+  height: calc(var(--pip-h) * var(--s));
+  transform: translate(-50%, calc(var(--pip-tip) * -1 * var(--s)));
+}
+.loc .pip { display: block; width: 100%; height: 100%; pointer-events: none; transition: opacity .15s; }
+.loc.covered .pip { opacity: 0; } /* under another location's label; matches the label's fade */
+.loc .label {
+  position: absolute;
+  left: 50%;
+  top: calc((var(--pip-tip) + var(--gap)) * var(--s));
+  transform: translate(calc(-50% + var(--dx, 0) * var(--s)), calc(var(--dy, 0) * var(--s)));
+  padding: calc(4 * var(--s)) calc(14 * var(--s));
+  border-radius: calc(10 * var(--s));
+  font-family: var(--label-font);
+  font-size: calc(52 * var(--s));
+  line-height: 1.1;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s;
+}
+.loc:hover .label, .loc:focus-visible .label { opacity: 1; }
+.loc:hover { z-index: 1; } /* label on top of neighboring pips (it's display-only, so they still work) */
+.loc:focus-visible { outline: none; }
+#stage[data-mode="burned"] .loc .label { background-color: #606060; } /* the filled pip's grey */
+
+/* ---------- gallery ---------- */
+#gallery, #news { background: #000; }
+.slide { position: absolute; inset: 0; display: grid; place-items: center; }
+.slide img, .slide video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.placeholder-caption {
+  position: absolute;
+  font-family: var(--label-font);
+  font-size: calc(52 * var(--s));
+  color: #fff;
+}
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--label-font);
+  font-size: calc(80 * var(--s));
+  color: #fff;
+  padding: calc(20 * var(--s)) calc(32 * var(--s));
+  opacity: .7;
+  filter: drop-shadow(0 0 calc(4 * var(--s)) rgba(0, 0, 0, .6)); /* readable on bright photos */
+}
+.arrow:hover { opacity: 1; }
+#prev { left: 0; }
+#next { right: 0; }
+#prev:disabled { opacity: .15; cursor: default; }
+
+#glitch { pointer-events: none; }
+#glitch canvas { width: 100% !important; height: 100% !important; display: block; } /* p5 sets its own size inline */
+
+/* ---------- mute (bottom right) + close gallery (top right) ---------- */
+#mute-btn { bottom: calc(28 * var(--s)); }
+#close-btn { top: calc(28 * var(--s)); }
+#mute-btn, #close-btn {
+  position: absolute;
+  right: calc(28 * var(--s));
+  width: calc(56 * var(--s));
+  height: calc(56 * var(--s));
+  padding: calc(8 * var(--s));
+  z-index: 5;
+  opacity: .55;
+  transition: opacity .2s;
+  filter: drop-shadow(0 0 calc(4 * var(--s)) rgba(0, 0, 0, .6)); /* readable on snow */
+}
+#mute-btn:hover, #mute-btn:focus-visible, #close-btn:hover, #close-btn:focus-visible { opacity: 1; outline: none; }
+#mute-btn svg, #close-btn svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#mute-btn path, #close-btn path { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#mute-btn .speaker { fill: #fff; }
+#mute-btn .cross { display: none; }
+#mute-btn[aria-pressed="true"] .cross { display: inline; }
+#mute-btn[aria-pressed="true"] .waves { display: none; }
+
+/* ---------- the end: fade to black ---------- */
+#blackout {
+  position: fixed; inset: 0; z-index: 30;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity linear; /* duration: END_FADE_S in config.js */
+}
+#stage[data-screen="end"] ~ #blackout { opacity: 1; pointer-events: auto; cursor: none; }
+
+/* ---------- placement mode ---------- */
+#placement { cursor: crosshair; z-index: 10; }
+#placement-readout {
+  position: absolute;
+  left: 8px; top: 8px;
+  font: 14px/1.3 ui-monospace, monospace;
+  color: #fff;
+  background: rgba(0, 0, 0, .7);
+  padding: 6px 8px;
+  white-space: pre;
+}
+
+/* ---------- glitch sliders (temporary) ---------- */
+#glitch-panel {
+  position: fixed; left: 12px; bottom: 12px; z-index: 20;
+  width: 290px; max-width: calc(100vw - 24px);
+  padding: 10px 12px;
+  font: 12px/1.4 ui-monospace, monospace;
+  color: #fff;
+  background: rgba(0, 0, 0, .8);
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+#glitch-panel label { display: grid; grid-template-columns: 94px 1fr 44px; gap: 8px; align-items: center; margin-bottom: 4px; }
+#glitch-panel input { width: 100%; margin: 0; accent-color: #fff; }
+#glitch-panel output { text-align: right; }
+#glitch-panel div { display: flex; gap: 6px; margin: 8px 0; }
+#glitch-panel button { padding: 4px 8px; border: 1px solid #888; border-radius: 4px; }
+#glitch-panel button:hover { background: rgba(255, 255, 255, .15); }
+#glitch-panel code { display: block; font: inherit; font-size: 11px; color: #bbb; user-select: all; }

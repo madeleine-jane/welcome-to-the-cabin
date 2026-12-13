@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Cabin</title>
+  <link rel="stylesheet" href="https://use.typekit.net/voc4ffa.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="stage">
+    <!-- Minimap sits under the intro so the end of the intro cuts to it invisibly. -->
+    <section id="minimap" class="layer" hidden>
+      <img id="map-img" class="fill" alt="">
+      <svg class="fill title" viewBox="0 0 1920 1080" aria-label="The Cabin">
+        <text x="492.5" y="303.8">The Cabin</text>
+      </svg>
+      <div id="pips" class="fill"></div>
+      <button id="story-btn" class="pill" hidden></button>
+    </section>
+
+    <section id="intro" class="layer" hidden>
+      <video id="intro-video" class="fill" src="intro.mp4" muted playsinline preload="auto"></video>
+    </section>
+
+    <section id="news" class="layer" hidden>
+      <video id="news-video" class="fill" src="news.mp4" playsinline preload="auto"></video>
+    </section>
+
+    <section id="welcome" class="layer">
+      <video id="welcome-video" class="fill" src="enter.mp4" muted autoplay loop playsinline></video>
+      <button id="welcome-btn" class="pill">welcome to...</button>
+    </section>
+
+    <section id="gallery" class="layer" hidden>
+      <div id="slide-host" class="fill"></div>
+      <div id="glitch" class="fill" hidden></div>
+      <button class="arrow" id="prev" aria-label="Previous">←</button>
+      <button class="arrow" id="next" aria-label="Next">→</button>
+      <button id="close-btn" aria-label="Close gallery">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+      </button>
+    </section>
+
+    <button id="mute-btn" aria-label="Mute" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="speaker" d="M4 9h4l5-4v14l-5-4H4z" />
+        <path class="waves" d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" />
+        <path class="cross" d="M16.5 9.5l5 5M21.5 9.5l-5 5" />
+      </svg>
+    </button>
+
+    <div id="placement" class="fill" hidden><div id="placement-readout"></div></div>
+  </div>
+  <div id="blackout"></div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

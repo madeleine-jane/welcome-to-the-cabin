@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+
+# Source media: too big for GitHub (some files are over its 100 MB limit).
+# The site runs from the copies in public/. Back these up somewhere else.
+/assets/
+/cabin_photos/
+/cabin_videos/
+/location_photos/
+/unused_location_photos/
